@@ -9,12 +9,18 @@ cat > package.json <<'J'
 J
 npm i --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 cat > capacitor.config.json <<'J'
-{"appId":"com.gaia.discipline","appName":"조교","webDir":"www","android":{"allowMixedContent":true}}
+{"appId":"com.gaia.discipline","appName":"가이아 웰니스","webDir":"www","android":{"allowMixedContent":true}}
 J
 npx cap add android
 npx cap sync android
 M=android/app/src/main/AndroidManifest.xml
 sed -i 's#<activity#<activity android:screenOrientation="portrait"#' "$M"
+R=android/app/src/main/res
+for d in "$ROOT"/res/android/mipmap-*; do cp "$d"/*.png "$R/$(basename $d)/"; done
+cat > $R/values/ic_launcher_background.xml <<B
+<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="ic_launcher_background">$(cat "$ROOT/res/android/bg.txt")</color></resources>
+B
 cd android && ./gradlew --no-daemon assembleDebug
 cp app/build/outputs/apk/debug/app-debug.apk "$ROOT/dist/gaia_training.apk"
 echo "APK 완료: dist/gaia_training.apk"
