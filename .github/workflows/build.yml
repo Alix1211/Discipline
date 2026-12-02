@@ -1,0 +1,28 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 처음부터 빌드
+        run: ./build.sh
+      - name: 결과 파일 보관 (Actions > Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia_training_customer01
+          path: dist/gaia_training_customer01.html
+      - name: 최신판 릴리스 덮어쓰기 (항상 같은 주소)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "최신 빌드" --notes "push 할 때마다 자동으로 덮어씁니다"
+          gh release upload latest dist/gaia_training_customer01.html --clobber
