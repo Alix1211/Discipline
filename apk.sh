@@ -21,6 +21,8 @@ cat > $R/values/ic_launcher_background.xml <<B
 <?xml version="1.0" encoding="utf-8"?>
 <resources><color name="ic_launcher_background">$(cat "$ROOT/res/android/bg.txt")</color></resources>
 B
+cp "$ROOT/res/gaia.keystore" android/app/gaia.keystore
+sed -i 's#^android {#android {\n    signingConfigs {\n        debug {\n            storeFile file("gaia.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }#' android/app/build.gradle
 cd android && ./gradlew --no-daemon assembleDebug
 cp app/build/outputs/apk/debug/app-debug.apk "$ROOT/dist/gaia_training.apk"
 echo "APK 완료: dist/gaia_training.apk"
