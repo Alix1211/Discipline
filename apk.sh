@@ -7,7 +7,7 @@ cp "$ROOT/dist/gaia_training_customer01.html" www/index.html
 cat > package.json <<'J'
 {"name":"gaia-discipline","version":"1.0.0","private":true}
 J
-npm i --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+npm i --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
 cat > capacitor.config.json <<'J'
 {"appId":"com.gaia.discipline","appName":"가이아 웰니스","webDir":"www","android":{"allowMixedContent":true}}
 J

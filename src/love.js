@@ -468,3 +468,19 @@ Object.assign(LINES,{
   const rep=(a,b)=>{a.length=0;b.forEach(x=>a.push(x));};
   rep(SH_GREET,G1);rep(SH_BUY,BUY);rep(SH_SHORT,SHORT);rep(SH_OWN,OWN);
 })();
+// ---------- 안드로이드 뒤로가기: 열린 창 닫기 (게임 종료 방지) ----------
+(function(){
+  function back(){
+    const os=[...document.querySelectorAll('.lvo.on')].filter(e=>e.id!=='lvScn');
+    for(let i=os.length-1;i>=0;i--){
+      const c=[...os[i].querySelectorAll('button,.spx')].find(b=>/^(닫기|취소|돌아가기|나가기)$/.test((b.textContent||'').trim())&&!b.disabled);
+      if(c){c.click();return;}
+    }
+  }
+  function hook(){
+    const C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;
+    if(A&&A.addListener){A.addListener('backButton',back);return true;}
+    return false;
+  }
+  if(!hook()){let n=0;const t=setInterval(()=>{if(hook()||++n>20)clearInterval(t);},300);}
+})();

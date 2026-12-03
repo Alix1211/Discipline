@@ -136,3 +136,6 @@
 .lvhome .hbar .lvbtn{flex:1;margin:0;padding:12px 6px}
 .lvhome .hbar .lvbtn small{display:block;font-size:11px;font-weight:700;margin-top:4px;opacity:.9}
 .lvhome .htip{font-weight:800;color:#b3487f;background:#fff;border-radius:16px;padding:12px 18px}
+/* 창 안 스크롤 (전역 touch-action:none 때문에 막혀 있던 것) */
+.lvo,.lvo *{touch-action:pan-y}
+.lvo .shbox{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
