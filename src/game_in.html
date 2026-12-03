@@ -1048,7 +1048,7 @@ function clEnd(why){
   if(M.over)return;M.over=true;M.overT=0;M.endReason=why||'end';SS.faint=(why==='faint');
   for(const id in M.ptrs){const p=M.ptrs[id];if(p.k==='body')endPtr(p);}
   loopsOff();M.ptrs={};vib([500]);
-  if(SS.faint){say('…',2.4);floatTxt(W/2,H*0.4,'기절..!','#ff7a9c',1);csfx('thud');M.fpee={t:0,dur:2.6,said:0};}
+  if(SS.faint){say('…',2.4);floatTxt(W/2,H*0.4,'기절..!','#ff7a9c',1);csfx('thud');M.fpee={t:0,dur:2.6,said:0};try{window.faintCut&&faintCut(CUR.id,true);}catch(e){}}
 }
 
 // ---------- 반응 대사 (임시) ----------
@@ -1317,7 +1317,7 @@ function frame(ts){
   if(M.bh)M.bh.t+=dt;
   if(M.say&&M.t-M.say.t>M.say.hold){$('say').classList.remove('on');M.say=null;}
   for(const c of M.cums)if(M.t-c.t0<3.2){M.dirty=true;break;}
-  if(M.over&&M.overT>(SS.faint?3.4:1.2)&&!M.shown){M.shown=true;try{onSessionOver();}catch(e){console.error(e);}}
+  if(M.over&&M.overT>(SS.faint?(window.CUTS&&CUR&&window.CUTS[CUR.id+'_faint']?4.6:3.4):1.2)&&!M.shown){M.shown=true;try{onSessionOver();}catch(e){console.error(e);}}
   if(M.on&&!M.over&&M.t>0.4){G.clock+=dt*0.4;}
   const L=clLayout(),key=bodyKey(),rt=rtOf(key);
   drawBg(L);drawFloorFx(L);
@@ -1568,7 +1568,7 @@ function payout(){
   return {base,pc,pt,pn,lvm,sum};
 }
 let sessResolve=null,sessRec=null;
-function onSessionOver(){
+function onSessionOver(){try{window.faintCut&&faintCut(null,false);}catch(e){}
   const c=CUR,p=payout();
   const rec={id:c.id,name:c.name,sum:p.sum,clim:SS.clim,tclim:SS.tclim,found:SS.found.slice(),faint:SS.faint,cum:SS.cum,dv:Object.assign({},SS.dv),lv:{},xp:{},avg:dvAvg(c.id),treat:''};
   for(const k of CL_ORDER){rec.lv[k]=dvLv(c.id,k);rec.xp[k]=dvOf(c.id)[k]||0;}

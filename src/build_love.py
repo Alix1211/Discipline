@@ -13,9 +13,9 @@ rep("sndPlay('cheer',0.45);","")
 
 rep("+' G';","+' P';") if "const fmt=n=>Math.round(n).toLocaleString('ko-KR')+' G';" in s else None
 rep("const OPCOST=2500;","const OPCOST=0;")
-rep('<div class="pill">돈 <b id="mMoney">0</b></div>','<div class="pill">돈 <b id="mMoney">0</b></div><div class="pill">P <b id="mPt">0</b></div>')
+rep('<div class="pill">돈 <b id="mMoney">0</b></div>','<div class="pill">돈 <b id="mMoney">0</b></div><div class="pill">P <b id="mPt">0</b></div><div class="pill">체력<span class="stg"><i id="mStF"></i></span></div>')
 rep(">내일로 가기<",">퇴근하기<");rep(">상점 방문<",">대표실<")
-rep("$('mMoney').textContent=fmt(G.money);","$('mMoney').textContent=(window.LV?LV.fmtW(G.money):G.money);$('mPt').textContent=Math.round(G.pt||0);")
+rep("$('mMoney').textContent=fmt(G.money);","$('mMoney').textContent=(window.LV?LV.fmtW(G.money):G.money);$('mPt').textContent=Math.round(G.pt||0);if(window.LV&&LV.paintSta)LV.paintSta();")
 rep("const m=Math.min(1000,G.money);G.money-=m;","const m=Math.min(1000,G.pt||0);G.pt=(G.pt||0)-m;")
 rep("G.money=Math.max(0,G.money+net);G.settled=1;save();","G.pt=(G.pt||0)+net;G.settled=1;save();")
 rep("'<div class=\"ln\"><span>손님 보수 합계</span><b>'+fmt(sum)+'</b></div><div class=\"ln neg\"><span>운영비</span><b>− '+fmt(OPCOST)+'</b></div><div class=\"big2\"><span>총수입</span><b id=\"sNet\">0 G</b></div>'",
@@ -45,6 +45,7 @@ js=js.replace('/*LV_ASSETS*/null',json.dumps(assets))
 js='window.BGP='+open(D+'bgp.json',encoding='utf-8').read()+';\n'+js
 js='window.SPCG='+open(D+'spcg.json',encoding='utf-8').read()+';\n'+js
 js='window.CUTS='+open(D+'cuts.json',encoding='utf-8').read()+';\n'+js
+js='window.ATTN='+open(D+'attn.json',encoding='utf-8').read()+';\n'+js
 css=open(D+'love.css',encoding='utf-8').read()
 i=s.rfind('</body>')
 s=s[:i]+'<style id="lvcss">'+css+'</style>\n<script>\n'+js+'\n</script>\n'+s[i:]

@@ -40,6 +40,8 @@ for s in scenes.values():
         mi=next(i for i,x in enumerate(L) if x['t']=='m'); L[mi+1:mi+1]=cs
 if 'ED-JW' in scenes:
     scenes['ED-JW']['lines'].insert(1,{'t':'c','key':'jwE1_kane'})
+for _k,_c in (('ED-YN','ynE1'),('ED-GE','geE1')):
+    if _k in scenes: scenes[_k]['lines'].insert(1,{'t':'c','key':_c})
 # 검증
 ids=set(scenes)
 for s in scenes.values():

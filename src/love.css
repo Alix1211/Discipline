@@ -100,3 +100,39 @@
 .lvrow:disabled{filter:grayscale(1);opacity:.45}
 .lvtxc .r.col.scr{max-height:46vh;overflow-y:auto}
 .lvmap .mbar{flex-wrap:wrap}
+
+#lvFaint{position:fixed;inset:0;z-index:40;background:#000;display:none;opacity:0;transition:opacity .9s;pointer-events:none}
+#lvFaint.on{display:block;opacity:1}
+#lvFaint img{width:100%;height:100%;object-fit:contain}
+
+/* 체력 게이지 */
+.stg{display:inline-block;width:70px;height:10px;border-radius:6px;background:rgba(0,0,0,.18);overflow:hidden;vertical-align:middle;margin-left:6px}
+.stg.wide{display:block;width:120px;margin:4px 0 0}
+.stg i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7fe0a0,#35c47a);transition:width .25s}
+.stg.low i{background:linear-gradient(90deg,#ffb3a0,#ff5a45)}
+/* 집 화면 */
+#lvHome{z-index:22}
+.lvhome .hbg{position:absolute;inset:0;background:linear-gradient(180deg,#fff3e6 0%,#fde1d0 55%,#e9bfa8 55.2%,#d9a98f 100%)}
+.lvhome .htop{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 16px 6px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5}
+.lvhome .htop b{font-size:20px;color:#8a2f63}
+.lvhome .hst{font-size:13px;font-weight:800;color:#b3487f;display:flex;flex-direction:column;align-items:flex-end}
+.lvhome .hfig{position:absolute;left:0;right:0;top:calc(54px + env(safe-area-inset-top));bottom:calc(236px + env(safe-area-inset-bottom))}
+.lvhome .hf{position:absolute;bottom:0;transform:translateX(-50%);z-index:1;filter:brightness(.8) saturate(.85);opacity:.82;transition:filter .3s}
+.lvhome .hf.act{z-index:3;filter:none;opacity:1}
+.lvhome .hf img{height:100%;width:auto;display:block;pointer-events:none}
+.lvhome .hdot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid rgba(255,255,255,.9);background:rgba(255,95,162,.28);padding:0}
+.lvhome .hdot.tg{background:rgba(255,95,162,.55);animation:hPulse 1s infinite}
+@keyframes hPulse{50%{transform:scale(1.22);box-shadow:0 0 14px rgba(255,95,162,.9)}}
+.lvhome .hdot.hit{animation:hHit .18s}
+@keyframes hHit{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+.lvhome .hdot.no{animation:hNo .25s}
+@keyframes hNo{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lvhome .hg{position:absolute;left:50%;width:56%;height:10px;margin-left:-28%;border-radius:6px;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.25);overflow:hidden}
+.lvhome .hg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ccb,#ff4f9d);transition:width .15s}
+.lvhome .hbox{position:absolute;left:3vw;right:3vw;bottom:calc(88px + env(safe-area-inset-bottom));min-height:110px;padding:22px 20px 14px;border-radius:22px;background:rgba(255,255,255,.93);border:2px solid #fff;box-shadow:0 10px 30px rgba(255,95,162,.28);z-index:6}
+.lvhome .hnm{position:absolute;left:18px;top:-14px;padding:3px 14px;border-radius:12px;background:#ff5fa2;color:#fff;font-weight:800;font-size:14px}
+.lvhome .htx{font-size:17px;line-height:1.6;word-break:keep-all}
+.lvhome .hbar{position:absolute;left:3vw;right:3vw;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;align-items:center;z-index:6}
+.lvhome .hbar .lvbtn{flex:1;margin:0;padding:12px 6px}
+.lvhome .hbar .lvbtn small{display:block;font-size:11px;font-weight:700;margin-top:4px;opacity:.9}
+.lvhome .htip{font-weight:800;color:#b3487f;background:#fff;border-radius:16px;padding:12px 18px}
