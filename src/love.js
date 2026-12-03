@@ -12,7 +12,7 @@ const PK=PEOPLE.map(p=>p[0]),PN={},PC={};PEOPLE.forEach(p=>{PN[p[0]]=p[1];PC[p[0
 const PAYER={HA:1,HR:1,YR:1};
 const GEN_COST=20000,GEN_PAY=20000;
 const MTITLE=['조교님','최조교님','선생님','선생님','민우 씨'];
-const RENT=850000,RENT_DAYS=[32,62],DAILY=40000,WEEKLY=200000,START_MONEY=150000,START_PT=3000;
+const RENT=850000,RENT_DAYS=[32,62],isRent=d=>d>=32&&(d-32)%30===0,MARRY=['JW','YN','GE'],DAILY=40000,WEEKLY=200000,START_MONEY=150000,START_PT=3000;
 const fmtW=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const kOfCid=cid=>PK.find(k=>PC[k]===cid)||null;
 const NAME2CID={};
@@ -92,8 +92,8 @@ function markSeen(id,k){
 }
 async function playId(id,opt){const s=SC[id];if(!s)return;opt=Object.assign({sid:id,title:s.title},opt||{});await play(s.lines,opt);}
 function planDay(){
-  const l=L(),off=(G.day*3)%PK.length;
-  const ord=PK.map((_,i)=>PK[(i+off)%PK.length]);
+  const l=L(),PKA=PK.filter(k=>k!==l.wife),off=(G.day*3)%PKA.length;
+  const ord=PKA.map((_,i)=>PKA[(i+off)%PKA.length]);
   const want=ord.filter(k=>nextW(k)).map(k=>PC[k]),rest=ord.filter(k=>!nextW(k)).map(k=>PC[k]);
   l.plan=want.concat(rest).slice(0,3);save();
 }
@@ -105,7 +105,7 @@ async function dayStart(){
   if(G.day===1){await wipeIn('main',W/2,H*0.5);await playId('HS-01',{clear:1,h:null});}
   else{await wipeIn('main',W/2,H*0.5);}
   toast(G.day+'일차 · '+dateStr());
-  if(RENT_DAYS.indexOf(G.day)>=0&&!l.rent[G.day]){l.rent[G.day]=1;
+  if(isRent(G.day)&&!l.rent[G.day]){l.rent[G.day]=1;
     if(G.money>=RENT){G.money-=RENT;toast('월세 '+fmtW(RENT)+' 납부');}else{l.unpaid++;toast('월세 '+fmtW(RENT)+' — 돈이 모자라 미납 ('+fmtW(G.money)+' 지불)');G.money=0;}save();refreshLobby();}
   if(wd<5)await textCard('am');
 }
@@ -187,13 +187,14 @@ function mapScreen(){
       return '<button class="lvrow" data-k="'+k+'" '+(can?'':'disabled')+'><b>'+PN[k]+'</b><em>'+(c>0?'−'+fmtW(c):'+'+fmtW(-c))+'</em></button>';}
     function paint(){
       o.innerHTML='<div class="mtop"><div><b>'+dateStr()+'</b><span>'+slotLabel()+(l.slots>1?' · 남은 '+l.slots+'칸':'')+'</span></div><div class="mp"><span>'+fmtW(G.money)+'</span><span>'+fmt(G.pt||0)+'</span></div></div>'
-       +'<div class="mlist">'+PK.map(row).join('')+'</div>'
-       +'<div class="mbar"><button class="lvbtn sub" data-k="home">집에서 쉬기</button><button class="lvbtn sub" data-k="CT">대표실</button><button class="lvbtn sub" data-k="gal">갤러리</button><button class="lvbtn sub" data-k="memo">수첩</button></div>';
+       +'<div class="mlist">'+PK.filter(k=>k!==l.wife).map(row).join('')+'</div>'
+       +'<div class="mbar"><button class="lvbtn sub" data-k="home">집에서 쉬기</button>'+(l.wife?'<button class="lvbtn sub" data-k="house">집 · '+PN[l.wife]+'</button>':'')+'<button class="lvbtn sub" data-k="CT">대표실</button><button class="lvbtn sub" data-k="gal">갤러리</button><button class="lvbtn sub" data-k="memo">수첩</button></div>';
       o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pick_(b.dataset.k));
     }
     async function pick_(k){
       csfx('click');
       if(k==='home'){resolve('home');return;}
+      if(k==='house'){o.classList.remove('on');await homeVisit();o.classList.add('on');resolve('used');return;}
       if(k==='gal'){await gallery();paint();return;}
       if(k==='memo'){await notebook();paint();return;}
       if(k==='CT'){o.classList.remove('on');await ceo();o.classList.add('on');paint();return;}
@@ -282,17 +283,25 @@ function pickEnding(){
   return 'ED-ACE';
 }
 async function ending(){
-  const l=L(),id=pickEnding(),s=SC[id];l.end=id;save();
+  const l=L(),id=pickEnding(),s=SC[id];l.end=id;
+  const key=id.replace('ED-','');if(MARRY.indexOf(key)>=0&&!l.wife)l.wife=key;
+  save();
   await wipeIn('main',W/2,H*0.5);
   await play(s.lines,{sid:id,title:s.title||'',clear:0});
-  await new Promise(res=>{const o=ov('lvTx');o.className='lvo on lvtxo';o.innerHTML='<div class="lvtxc"><b>'+(s.title||'엔딩')+'</b><span class="when">끝</span><div class="r col"><button class="lvbtn" id="edR">처음부터 다시</button></div></div>';
-    $('edR').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();};});
-  await new Promise(()=>{});
+  save();
+}
+async function homeVisit(){
+  const l=L(),k=l.wife;if(!k)return;
+  const pool=(LV_D.pools[k]||[]);
+  const lines=[{t:'n',txt:'민우는 집에서 '+PN[k]+'와 저녁 시간을 보냈다.'}];
+  [pool[(Math.random()*pool.length)|0],pool[(Math.random()*pool.length)|0]].filter(Boolean).forEach(p=>lines.push({t:'s',who:PN[k],txt:p.txt}));
+  await play(lines,{h:k,title:'집'});
+  save();refreshLobby();
 }
 window.gameLoop=async function(){
   for(;;){
     const l=L();
-    if(G.day>84){await ending();return;}
+    if(G.day>84&&!l.end)await ending();
     const wd=wdi();
     if(l.ph===0)await dayStart();
     if(wd<5){
